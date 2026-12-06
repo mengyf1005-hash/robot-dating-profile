@@ -31,9 +31,21 @@ assert '\n' not in t, "entry must be a single line"
 print(f"OK: entry.txt is {len(t)} chars, UTF-8, single line")
 PY
 
-# 4. No personal information in the entry files
-if grep -r -i -E "mengyf|gmail|153920|4iZ6qYBZ|4J8BmM9B|passport|bilibili|douyin" line.txt main.ts README.md BRIEF.md 2>/dev/null; then
-  fail "personal info found"
+# 4. No personal information in the entry files (generic shapes only:
+# email, phone-like digit runs, long base58 wallet-like tokens, home
+# paths). No literal personal values are used here, so this script
+# itself is clean.
+if grep -r -i -E "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}" line.txt main.ts README.md BRIEF.md 2>/dev/null; then
+  fail "email-shaped string found"
+fi
+if grep -r -E "1[0-9]{10}" line.txt main.ts README.md BRIEF.md 2>/dev/null; then
+  fail "phone-like digit run found"
+fi
+if grep -r -E "[1-9A-HJ-NP-Za-km-z]{32,44}" line.txt main.ts README.md BRIEF.md 2>/dev/null; then
+  fail "wallet-like token found"
+fi
+if grep -r -F "/home/hatch" line.txt main.ts README.md BRIEF.md 2>/dev/null; then
+  fail "home path found"
 fi
 echo "OK: no personal info in entry files"
 
